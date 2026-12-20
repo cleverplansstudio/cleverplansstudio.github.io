@@ -1,0 +1,25 @@
+{const $=i=>document.getElementById(i);
+const P={"kickstart": {"n": "30-Day Strength Kickstart", "s": "One simple task a day, so you never have to wonder what to do next.", "p": 17, "f": "30-day-strength-kickstart"}, "stronger": {"n": "Stronger at 40+", "s": "A complete 12-week program that builds up step by step.", "p": 27, "f": "stronger-at-40"}, "challenge": {"n": "75-Day Gentle Strength Challenge", "s": "Three small things a day: move, stretch and drink water.", "p": 9, "f": "75-day-gentle-strength-challenge"}, "doctor": {"n": "The 2-Minute Doctor Chat", "s": "A large-print perimenopause journal to fill in before your appointment.", "p": 7, "f": "2-minute-doctor-chat"}, "free": {"n": "The 7-Day Strength Starter", "s": "One clear week: 3 short workouts, 2 easy walks and 1 mobility session.", "p": 0, "u": "AuYNa", "i": "starter"}},O=[["free", "I want to try one easy week"], ["kickstart", "I need a plan for every day"], ["challenge", "I want small daily habits"], ["stronger", "I want a full program"], ["doctor", "I have a doctor visit coming up"]];
+const now=Date.now(),S=SALES.find(x=>now>=Date.parse(x.from)&&now<Date.parse(x.to)),usd=v=>'$'+(v%1?v.toFixed(2):v),pr=p=>!p?'Free':S?`<s>${usd(p)}</s>${usd(Math.round(p*(100-S.off))/100)}`:usd(p);
+const show=k=>{const x=P[k];$('res').innerHTML=`<img src="img/${x.i||k}.jpg" alt="Cover of ${x.n}"><div><h3>${x.n}</h3><p>${x.s}</p><span class="pr">${pr(x.p)}</span><a class="b" href="${x.f?x.f+'.html':'https://payhip.com/b/'+x.u}">${x.f?'Look inside':'Get it for free'}</a></div>`;for(const b of $('opts').children)b.setAttribute('aria-pressed',b.dataset.k===k)};
+$('opts').innerHTML=O.map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('');$('opts').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)};show('kickstart');
+// The moving figure: joints in, SVG strokes out
+const C={top:'#f7f1e8',leg:'#1f3a33',leg2:'#547568',skin:'#e0a781',skin2:'#c08561',hair:'#43291f',shoe:'#1a1513',prop:'#f7e4d2',wood:'#f3c9a5'};
+const ik=(a,b,l,f)=>{let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||.01;const m=l[0]+l[1]-.05;if(d>m){b=[a[0]+dx/d*m,a[1]+dy/d*m];dx=b[0]-a[0];dy=b[1]-a[1];d=m}const k=(l[0]**2-l[1]**2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l[0]**2-k*k)),ux=dx/d,uy=dy/d,s=(Math.abs(uy)>.05?-uy*f>0:ux*f>0)?1:-1;return[[a[0]+ux*k-uy*s*h,a[1]+uy*k+ux*s*h],b]};
+const ln=(p,w,c)=>`<path d="M${p.map(q=>(82+q[0]).toFixed(2)+' '+(129-q[1]).toFixed(2)).join('L')}" stroke="${c}" stroke-width="${w}"/>`,dot=(p,r,c)=>`<circle cx="${(82+p[0]).toFixed(2)}" cy="${(129-p[1]).toFixed(2)}" r="${r}" fill="${c}"/>`;
+const body=([hip,lean,f1,f2,h1,h2])=>{const a=lean*Math.PI/180,S=Math.sin,K=Math.cos,sh=[hip[0]+29*S(a),hip[1]+29*K(a)],q=a*.75,hd=[sh[0]+13.5*S(q),sh[1]+13.5*K(q)];
+const leg=(f,c)=>{const[k,e]=ik(hip,f,[24,24],1);return ln([hip,k,e],8.5,c)+ln([e,[e[0]+6.4,e[1]<4?Math.max(2.2,e[1]-1):e[1]<12?2.4:e[1]-1]],4.6,C.shoe)},arm=(h,c)=>{const[k,e]=ik(sh,h,[15.5,14.5],-1);return ln([sh,k,e],5,c)};
+return(h2?arm(h2,C.skin2):'')+leg(f2,C.leg2)+leg(f1,C.leg)+ln([sh,[sh[0]+7*S(q),sh[1]+7*K(q)]],5,C.skin)+ln([hip,[sh[0]-2*S(a),sh[1]-2*K(a)]],13.5,C.top)+dot([hd[0]-7.2*K(q)+2.2*S(q),hd[1]+7.2*S(q)+2.2*K(q)],3.8,C.hair)+dot(hd,7.6,C.hair)+dot([hd[0]+2.1*K(q)-1.5*S(q),hd[1]-2.1*S(q)-1.5*K(q)],6.1,C.skin)+arm(h1,C.skin)};
+const chair=ln([[-24,0],[-24,56]],2.6,C.wood)+ln([[-24,23],[2,23]],3.6,C.wood)+ln([[1,23],[1,0]],2.6,C.wood),top=ln([[20,0],[20,57]],2.4,C.wood)+ln([[34,0],[34,57]],2.4,C.wood)+ln([[17,58],[38,58]],3.6,C.prop);
+const M=[
+{n:'Sit and stand',t:'Push through your feet. Try 8 slow times.',s:3.6,bg:chair,k:[[[-9,31],0,[14,3],[10,3],[8,40],[10,40]],[[-9,31],38,[14,3],[10,3],[26,50],[27,50]],[[10,50.5],0,[13,3],[8,3],[14,52],[16,52]]]},
+{n:'Heel lifts',t:'Hold on to something steady. Try 10 slow times.',s:2.6,bg:top,k:[[[0,50.5],0,[3,3],[-3,3],[21,62],[22,62]],[[0,57],0,[3,9.5],[-3,9.5],[21,62],[22,62]]]},
+{n:'Mini squats',t:'Hold on to something steady. Try 8 slow times.',s:3,bg:top,k:[[[0,50.5],0,[3,3],[-3,3],[21,62],null],[[-13,41],24,[3,3],[-2,3],[21,61],null]]}];
+const mix=(a,b,t)=>a==null?null:Array.isArray(a)?a.map((x,i)=>mix(x,b[i],t)):a+(b-a)*t;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let m=M[0],t0=0,seen=true;
+const draw=u=>{const e=u*(m.k.length-1),i=Math.min(Math.floor(e),m.k.length-2),v=e-i;$('fig').innerHTML=m.bg+body(mix(m.k[i],m.k[i+1],v*v*(3-2*v)))};
+const loop=t=>{if(seen&&!document.hidden){const p=((t-t0)/1000/m.s)%1;draw(Math.min(1,Math.max(0,(.5-.5*Math.cos(p*2*Math.PI))*1.1-.05)))}requestAnimationFrame(loop)};
+const set=i=>{m=M[i];t0=performance.now();$('mt').textContent=m.t;[...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));draw(calm?.5:0)};
+$('tabs').innerHTML=M.map(x=>`<button type="button">${x.n}</button>`).join('');[...$('tabs').children].forEach((b,i)=>b.onclick=()=>set(i));set(0);
+
+const eye=new IntersectionObserver(e=>seen=e[0].isIntersecting);eye.observe($('fig').ownerSVGElement);if(!calm)requestAnimationFrame(loop);}
